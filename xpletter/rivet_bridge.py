@@ -4,11 +4,14 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import yaml
+
 from xpletter.claims import claims_for
 from xpletter.models import Claim, Recommendation
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "rivet" / "run_graph.mjs"
+PROJECT = ROOT / "rivet" / "xp_letter.rivet-project"
 PROMPTS = ROOT / "prompts" / "section_prompts.md"
 SECTIONS_FIXTURE = ROOT / "tests" / "fixtures" / "sections_albert.json"
 SECTIONS = ["opening", "performance", "outlook", "recommendations", "closing"]
@@ -17,6 +20,17 @@ TIMEOUT_SECONDS = 60
 
 class RivetError(RuntimeError):
     pass
+
+
+def project_model() -> str:
+    project = yaml.safe_load(PROJECT.read_text(encoding="utf-8"))
+    models = {
+        node["data"]["model"]
+        for graph in project["data"]["graphs"].values()
+        for key, node in graph["nodes"].items()
+        if "]:chat " in key
+    }
+    return ", ".join(sorted(models))
 
 
 def load_prompt(heading: str) -> str:

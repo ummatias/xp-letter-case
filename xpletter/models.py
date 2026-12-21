@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 
@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 
 AssetClass = Literal["stock", "fund", "fixed_income"]
 Severity = Literal["blocking", "review", "info"]
+RunStatus = Literal["PENDING_REVIEW", "REQUIRES_MANUAL_REVIEW"]
 
 
 class Model(BaseModel):
@@ -118,3 +119,18 @@ class ValidationFailure(Model):
     section: str
     snippet: str
     message: str
+
+
+class RunRecord(Model):
+    timestamp: datetime
+    client_id: str
+    as_of: date
+    status: RunStatus
+    model: str
+    input_hashes: dict[str, str]
+    prompt_hash: str
+    rivet_project_hash: str
+    flags: list[Flag] = []
+    recommendations: list[Recommendation] = []
+    validation_failures: list[ValidationFailure] = []
+    error: str | None = None
