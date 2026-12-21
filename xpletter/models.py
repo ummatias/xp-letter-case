@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
 from typing import Literal
 
@@ -77,3 +77,14 @@ class Flag(Model):
     instrument: str | None
     message: str
 
+
+class StockResult(Model):
+    ticker: str
+    monthly_return: Decimal
+    monthly_pnl: Decimal
+    since_purchase_return: Decimal
+
+
+class SleeveResult(Model):
+    monthly_return: Decimal
+    monthly_pnl: Decimal
