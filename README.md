@@ -94,4 +94,14 @@ If one fails, `run_record.json` shows the section and the offending text. Tighte
 - Extra roles cover the P&L amounts, allocation, header fields, fund monthly return and band shares, so that every number shown comes from a claim.
 - The validator also rejects numbers written in words ("dois mil e vinte e cinco", "cinco centavos"), malformed placeholders, an opening without a greeting, and reinvestment wording in the recommendations.
 - The validator blocks a letter that leaves out a required figure: the stock sleeve's return and result, each stock's monthly and since-purchase return, and every figure a recommendation relies on. Earlier saved texts left out HAPV3's since-purchase return and the private-credit share, and nothing blocked them.
+- The validator blocks wording that can contradict a figure. In the performance section the model may not describe a return as a gain or loss in words, because the placeholder already shows the sign. The first live letter called MRFG3 a loss next to its +43,50%, and nothing caught it.
+- Python writes each ticker next to its own return ("LREN3 +8,94%, MRFG3 -16,38%...") and each benchmark next to its own figure, and the model cites each list as one placeholder. A later live run swapped no figures but again called MRFG3 negative, and wrote "respectivamente" lists despite the prompt, so the pairing was taken away from the model.
+- Each macro forecast must follow its own indicator's name in the same sentence, so Selic and IPCA cannot be swapped.
+- Trading verbs ("venda", "comprar") in the recommendations, and promises ("garantido", "sem risco", "certamente") anywhere, block the letter.
+
+## Known limits
+
+- The validator checks wording and placement, not full meaning. A company name that is not in `asset_master.csv`, such as Petrobras, is not detected, and a sentence can still be misleading in ways no rule covers. Every letter goes to the advisor for review.
+- The CSV prices look older than the letter date (see `docs/report.md`), so the stock returns and the benchmarks may cover different periods. Confirm the prices with XP before any client sees a letter.
+
 - `client_id` is the constant `client-001`, because the inputs have no such ID.

@@ -1,0 +1,13 @@
+services:
+  letter:
+    build:
+      context: .
+      # Some Docker setups (e.g. WSL2) have a slow bridge network that times out npm ci.
+      network: host
+    # Files written to ./output belong to the host user, not root.
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ./output:/app/output
+    env_file:
+      - path: .env
+        required: false
