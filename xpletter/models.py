@@ -111,3 +111,10 @@ class Recommendation(Model):
     source: str
     illustrative: bool
     claim_ids: list[str] = []
+
+
+class ValidationFailure(Model):
+    code: str
+    section: str
+    snippet: str
+    message: str
