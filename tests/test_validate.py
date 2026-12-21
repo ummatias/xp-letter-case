@@ -1,35 +1,14 @@
 import pytest
-from conftest import AS_OF
 
-from xpletter.recommend import reconcile_matured
 from xpletter.validate import validate_sections
-
-VALID_SECTIONS = {
-    "opening": "Prezado Albert,\n\nEsta é a sua carta de [[claim:report.month]].",
-    "performance": (
-        "A parcela em ações teve retorno de [[claim:stock_sleeve.monthly_return]] no mês, "
-        "um resultado de [[claim:stock_sleeve.monthly_pnl]]. A HAPV3 variou "
-        "[[claim:stock.HAPV3.monthly_return]], movimento em verificação com o assessor. "
-        "O retorno mensal dos fundos está em apuração."
-    ),
-    "outlook": (
-        "O relatório da XP de [[claim:macro.report_date]] projeta a Selic em "
-        "[[claim:macro.selic]] e o IPCA em [[claim:macro.ipca]]."
-    ),
-    "recommendations": (
-        "O CDB C6 venceu em [[claim:position.CDB_C6.maturity_date]], mas ainda aparece no "
-        "extrato. Confirme com o seu assessor se ele foi resgatado."
-    ),
-    "closing": "O seu assessor [[claim:advisor.name]] está à disposição.\n\nAtenciosamente,",
-}
 
 
 @pytest.fixture
-def validate(portfolio, claims, assets):
-    recommendations = reconcile_matured(portfolio, assets, AS_OF)
+def validate(letter_inputs, assets, saved_sections):
+    claims, recommendations = letter_inputs
 
     def run(section=None, text=None, append=""):
-        sections = dict(VALID_SECTIONS)
+        sections = dict(saved_sections)
         if section:
             sections[section] = (sections[section] if text is None else text) + append
         return validate_sections(sections, claims, recommendations, assets, "Albert")
@@ -37,7 +16,7 @@ def validate(portfolio, claims, assets):
     return run
 
 
-def test_valid_sections_pass(validate):
+def test_saved_sections_pass(validate):
     assert validate() == []
 
 

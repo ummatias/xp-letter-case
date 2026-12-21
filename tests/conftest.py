@@ -1,3 +1,4 @@
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -16,6 +17,8 @@ from xpletter.parse import (  # noqa: E402
     parse_prices,
 )
 from xpletter.performance import sleeve_result, stock_results  # noqa: E402
+from xpletter.recommend import reconcile_matured  # noqa: E402
+from xpletter.rivet_bridge import SECTIONS_FIXTURE  # noqa: E402
 
 INPUT_DIR = ROOT / "data" / "input"
 PORTFOLIO = INPUT_DIR / "XP - Albert_s portfolio.txt"
@@ -40,11 +43,11 @@ def assets():
 
 
 @pytest.fixture
-def claims(portfolio, prices, assets):
-    """Claims for Albert, built from the challenge inputs."""
+def letter_inputs(portfolio, prices, assets):
+    """Claims and recommendations for Albert, built from the challenge inputs."""
     text = MACRO.read_text(encoding="utf-8")
     report_date = parse_macro_report_date(text)
-    return build_claims(
+    claims = build_claims(
         portfolio,
         stock_results(portfolio, prices),
         sleeve_result(portfolio, prices),
@@ -53,3 +56,14 @@ def claims(portfolio, prices, assets):
         assets,
         run_checks(portfolio, prices, assets, report_date, AS_OF),
     )
+    return claims, reconcile_matured(portfolio, assets, AS_OF)
+
+
+@pytest.fixture
+def claims(letter_inputs):
+    return letter_inputs[0]
+
+
+@pytest.fixture
+def saved_sections():
+    return json.loads(SECTIONS_FIXTURE.read_text(encoding="utf-8"))
