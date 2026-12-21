@@ -14,6 +14,7 @@ RUNNER = ROOT / "rivet" / "run_graph.mjs"
 PROJECT = ROOT / "rivet" / "xp_letter.rivet-project"
 PROMPTS = ROOT / "prompts" / "section_prompts.md"
 SECTIONS_FIXTURE = ROOT / "tests" / "fixtures" / "sections_albert.json"
+MACRO_FIXTURE = ROOT / "tests" / "fixtures" / "extract_macro.json"
 SECTIONS = ["opening", "performance", "outlook", "recommendations", "closing"]
 TIMEOUT_SECONDS = 60
 
@@ -59,6 +60,12 @@ def run_graph(name: str, inputs: dict[str, str]) -> dict:
             lines = result.stderr.strip().splitlines()
             raise RivetError(lines[-1] if lines else f"Graph {name} failed without a message")
         return json.loads(outputs_path.read_text(encoding="utf-8"))
+
+
+def extract_macro(macro_text: str, no_llm: bool) -> str | dict:
+    if no_llm:
+        return MACRO_FIXTURE.read_text(encoding="utf-8")
+    return run_graph("extract_macro", {"macro_text": macro_text}).get("facts") or ""
 
 
 def _claims_payload(

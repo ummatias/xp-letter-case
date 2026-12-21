@@ -55,6 +55,41 @@ def load_benchmarks(path: Path, as_of: date) -> list[dict]:
     return data["benchmarks"] if data["month"] == f"{as_of:%Y-%m}" else []
 
 
+def extraction_flags(extracted: str | dict, macro: dict, macro_text: str) -> list[Flag]:
+    """Compare model-extracted forecasts with the report text and the hand-checked values."""
+    try:
+        facts = json.loads(extracted) if isinstance(extracted, str) else extracted
+        found = {fact["indicator"]: fact for fact in facts["facts"]}
+    except (json.JSONDecodeError, KeyError, TypeError):
+        found = {}
+    normalized = " ".join(macro_text.split()).casefold()
+    flags = []
+    for reference in macro["facts"]:
+        if isinstance(reference["value"], str):
+            continue
+        fact = found.get(reference["indicator"], {})
+        # Models often capitalize the first letter of a quote or end it with a full stop.
+        quote = " ".join(str(fact.get("quote", "")).split()).casefold().strip(" .")
+        value = str(fact.get("value", ""))
+        try:
+            same_value = float(value.replace(",", ".")) == reference["value"]
+        except ValueError:
+            same_value = False
+        if not (quote and quote in normalized and value in quote and same_value):
+            flags.append(
+                Flag(
+                    code="MACRO_EXTRACTION",
+                    severity="review",
+                    instrument=None,
+                    message=(
+                        f"Extracted {reference['indicator']} was not confirmed by the report; "
+                        "the hand-checked value is used"
+                    ),
+                )
+            )
+    return flags
+
+
 def _stock_claims(results: list[StockResult], flags: list[Flag]) -> list[Claim]:
     outliers = {f.instrument for f in flags if f.code == "OUTLIER_MOVE"}
     claims = []

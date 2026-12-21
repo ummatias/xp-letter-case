@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from xpletter.checks import run_checks
-from xpletter.claims import build_claims, load_benchmarks, load_macro_facts
+from xpletter.claims import build_claims, extraction_flags, load_benchmarks, load_macro_facts
 from xpletter.models import RunRecord
 from xpletter.parse import (
     ParseError,
@@ -18,7 +18,14 @@ from xpletter.parse import (
 from xpletter.performance import sleeve_result, stock_results
 from xpletter.recommend import band_shares, build_recommendations
 from xpletter.render import render_letter
-from xpletter.rivet_bridge import PROJECT, PROMPTS, RivetError, project_model, write_sections
+from xpletter.rivet_bridge import (
+    PROJECT,
+    PROMPTS,
+    RivetError,
+    extract_macro,
+    project_model,
+    write_sections,
+)
 from xpletter.validate import validate_sections
 
 ROOT = Path(__file__).resolve().parent
@@ -52,6 +59,7 @@ def _produce_letter(
         return
 
     macro = load_macro_facts(CONFIG / "macro_facts.json", macro_text, macro_date)
+    record.flags += extraction_flags(extract_macro(macro_text, no_llm), macro, macro_text)
     claims = build_claims(
         portfolio,
         stock_results(portfolio, prices),

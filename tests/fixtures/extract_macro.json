@@ -1,0 +1,22 @@
+{
+  "facts": [
+    {
+      "indicator": "selic",
+      "year": 2025,
+      "value": "15,50",
+      "quote": "vemos a taxa Selic terminal em 15,50%"
+    },
+    {
+      "indicator": "ipca",
+      "year": 2025,
+      "value": "6,1",
+      "quote": "Mantivemos a projeção de alta de 6,1% para o IPCA de 2025"
+    },
+    {
+      "indicator": "usd_brl",
+      "year": 2025,
+      "value": "6,20",
+      "quote": "projetamos a taxa de câmbio em 6,20 reais por dólar no final de 2025"
+    }
+  ]
+}
