@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-21T22:35:22.361455Z",
+  "timestamp": "2026-12-21T23:29:51.110047Z",
   "client_id": "client-001",
   "as_of": "2025-05-07",
   "status": "PENDING_REVIEW",
@@ -10,7 +10,7 @@
     "macro_report": "7382ade7618b5009451f3831f6c8f448f9a9d89e7dcb213743af6a258d8146b8",
     "prices": "b5584f41d9f4a2511e043a774549e3f19d0f65e78b5e9f0feefada708c12263e"
   },
-  "prompt_hash": "9ca912b0ec2f7418afbf5e5c3721fe1facfe587e07d0e4860aaeaba5f32176b7",
+  "prompt_hash": "5b70ab47e4a576c5167ca0b1306d203cd8e894e7e2dfa25a2c3d2bce64d04ba7",
   "rivet_project_hash": "007963dde22eb373924da4400d5c54ac63836b00f8795410ae15faa1733959d5",
   "flags": [
     {
@@ -105,7 +105,8 @@
       "source": "target_bands.yaml (ILLUSTRATIVE)",
       "illustrative": true,
       "claim_ids": [
-        "band.private_credit.share"
+        "band.private_credit.share",
+        "client.risk_profile"
       ]
     },
     {
