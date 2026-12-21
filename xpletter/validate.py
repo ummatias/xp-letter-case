@@ -21,6 +21,12 @@ GREETING = re.compile(
     r"^\W*(?:Prezad[oa]|Car[oa]|Estimad[oa]|Olá)(?:\(a\))?,?\s+(?:Sra?\.?\s+)?(\w+)", re.M
 )
 REINVESTMENT = re.compile(r"\b(?:reinvest|reaplic)\w*", re.I)
+REQUIRED_PERFORMANCE_ROLES = {
+    "stock_sleeve_monthly_return",
+    "stock_sleeve_monthly_pnl",
+    "stock_monthly_return",
+    "stock_since_purchase_return",
+}
 
 
 def fill_placeholders(text: str, claims: list[Claim]) -> str:
@@ -132,6 +138,33 @@ def _check_recommendations(
     return failures
 
 
+def _check_required(
+    sections: dict[str, str], claims: list[Claim], recommendations: list[Recommendation]
+) -> list[ValidationFailure]:
+    """Every stock return and every figure a recommendation relies on must be cited."""
+    required = [
+        ("performance", claim.id)
+        for claim in claims
+        if claim.role in REQUIRED_PERFORMANCE_ROLES and claim.status == "verified"
+    ]
+    required += [
+        ("recommendations", claim_id) for item in recommendations for claim_id in item.claim_ids
+    ]
+    failures = []
+    for section, claim_id in dict.fromkeys(required):
+        cited = {match[1] for match in PLACEHOLDER.finditer(sections.get(section, ""))}
+        if claim_id not in cited:
+            failures.append(
+                ValidationFailure(
+                    code="MISSING_REQUIRED_CLAIM",
+                    section=section,
+                    snippet=f"[[claim:{claim_id}]]",
+                    message=f"{claim_id} must be cited in {section}",
+                )
+            )
+    return failures
+
+
 def validate_sections(
     sections: dict[str, str],
     claims: list[Claim],
@@ -148,6 +181,7 @@ def validate_sections(
     failures += _check_recommendations(
         sections["recommendations"], recommendations, assets, names
     )
+    failures += _check_required(sections, claims, recommendations)
     if not failures:
         words = sum(len(fill_placeholders(text, claims).split()) for text in sections.values())
         if words > MAX_WORDS:

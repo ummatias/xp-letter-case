@@ -60,7 +60,7 @@ def test_wrong_or_absent_name_fails(validate, opening):
 
 
 def test_instrument_names_with_digits_are_not_leaks(validate):
-    assert validate("performance", "HAPV3 e o CDB C6 seguem na carteira.") == []
+    assert validate("performance", append=" HAPV3 e o CDB C6 seguem na carteira.") == []
 
 
 def test_small_counts_in_words_are_not_leaks(validate):
@@ -70,3 +70,20 @@ def test_small_counts_in_words_are_not_leaks(validate):
 def test_number_leak_records_the_offending_text(validate):
     [failure] = validate("outlook", "O cenário para 5 anos.")
     assert "para 5 anos" in failure.snippet
+
+
+@pytest.mark.parametrize(
+    ("section", "claim_id"),
+    [
+        ("performance", "stock.HAPV3.since_purchase_return"),
+        ("performance", "stock.MRFG3.monthly_return"),
+        ("performance", "stock_sleeve.monthly_pnl"),
+        ("recommendations", "band.private_credit.share"),
+        ("recommendations", "position.CDB_C6.maturity_date"),
+    ],
+)
+def test_missing_required_figure_fails(validate, saved_sections, section, claim_id):
+    placeholder = f"[[claim:{claim_id}]]"
+    text = saved_sections[section].replace(placeholder, "este valor")
+    failures = validate(section, text)
+    assert [(f.code, f.snippet) for f in failures] == [("MISSING_REQUIRED_CLAIM", placeholder)]

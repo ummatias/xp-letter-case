@@ -22,6 +22,8 @@ def test_albert_letter(tmp_path, claims):
         "Prezado Albert",
         "+3,30%",
         "+R$ 1.925,97",
+        "-74,58%",
+        "43,6%",
         "em apuração",
         "5 de setembro de 2024",
         "Antonio Bicudo",
