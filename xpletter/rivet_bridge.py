@@ -77,8 +77,10 @@ def _claims_payload(
             "context": claim.context,
         }
         if claim.status == "verified":
+            # The model never sees a figure, so it has none to copy into the text.
             item["placeholder"] = f"[[claim:{claim.id}]]"
-            item["display"] = claim.display
+            is_name = claim.role == "advisor_name"
+            item["shape"] = "name" if is_name else re.sub(r"\d", "#", claim.display)
         payload.append(item)
     return json.dumps(payload, ensure_ascii=False, indent=1)
 

@@ -17,6 +17,7 @@ def test_albert_letter(tmp_path, claims):
 
     letter = Document(tmp_path / "letter_albert_2025-05.docx")
     text = "\n".join(paragraph.text for paragraph in letter.paragraphs)
+    assert len(letter.inline_shapes) == 2
     for expected in (
         "Prezado Albert",
         "+3,30%",

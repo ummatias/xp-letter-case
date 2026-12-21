@@ -1,11 +1,22 @@
 import re
 
 from xpletter.models import Asset, Claim, Recommendation, ValidationFailure
+from xpletter.parse import PT_MONTHS
 
 MAX_WORDS = 750
 SNIPPET_MARGIN = 30
 PLACEHOLDER = re.compile(r"\[\[claim:([^\[\]]+)\]\]")
-NUMBER_LEAK = re.compile(r"\d|%|R\$")
+SMALL_NUMBERS = r"dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez"
+MONTHS = "|".join(PT_MONTHS)
+NUMBER_WORDS = (
+    r"onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove"
+    r"|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento"
+    r"|duzent[oa]s|trezent[oa]s|quinhent[oa]s|(?:quatro|seis|sete|oito|nove)cent[oa]s"
+    r"|mil|(?:mi|bi|tri)lh(?:ão|ões)|vírgula"
+    rf"|(?:{SMALL_NUMBERS})\s+(?:reais|real|centavos?|dólar(?:es)?|pontos?\s+percentua(?:l|is))"
+    rf"|(?:{SMALL_NUMBERS}|um|primeiro)\s+de\s+(?:{MONTHS})"
+)
+NUMBER_LEAK = re.compile(rf"\d|%|R\$|\b(?:{NUMBER_WORDS})\b", re.I)
 GREETING = re.compile(
     r"^\W*(?:Prezad[oa]|Car[oa]|Estimad[oa]|Olá)(?:\(a\))?,?\s+(?:Sra?\.?\s+)?(\w+)", re.M
 )

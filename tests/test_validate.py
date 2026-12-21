@@ -31,6 +31,12 @@ def test_saved_sections_pass(validate):
         ("outlook", " Isso vale para 2025.", "NUMBER_LEAK"),
         ("outlook", " Um valor em R$ alto.", "NUMBER_LEAK"),
         ("outlook", " Um ganho em % alto.", "NUMBER_LEAK"),
+        ("outlook", " Subiu quinze por cento.", "NUMBER_LEAK"),
+        ("outlook", " Em maio de dois mil e vinte e cinco.", "NUMBER_LEAK"),
+        ("outlook", " Um ganho de dois mil reais.", "NUMBER_LEAK"),
+        ("outlook", " Perto de seis vírgula um.", "NUMBER_LEAK"),
+        ("outlook", " Um leve ganho de cinco centavos.", "NUMBER_LEAK"),
+        ("outlook", " Venceu em cinco de setembro.", "NUMBER_LEAK"),
         ("performance", " A ação XPTO3 subiu.", "NUMBER_LEAK"),
         ("recommendations", " Avalie também LREN3.", "UNAPPROVED_RECOMMENDATION"),
         ("recommendations", " Avalie as ações da Hapvida.", "UNAPPROVED_RECOMMENDATION"),
@@ -55,6 +61,10 @@ def test_wrong_or_absent_name_fails(validate, opening):
 
 def test_instrument_names_with_digits_are_not_leaks(validate):
     assert validate("performance", "HAPV3 e o CDB C6 seguem na carteira.") == []
+
+
+def test_small_counts_in_words_are_not_leaks(validate):
+    assert validate("outlook", append=" São três pontos, e um deles trata de juros reais.") == []
 
 
 def test_number_leak_records_the_offending_text(validate):
