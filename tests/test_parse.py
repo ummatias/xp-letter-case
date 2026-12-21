@@ -3,10 +3,12 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from conftest import AS_OF, PORTFOLIO, RISK_PROFILE
+from conftest import AS_OF, MACRO, PORTFOLIO, RISK_PROFILE
 
+from xpletter.checks import run_checks
 from xpletter.parse import (
     ParseError,
+    parse_macro_report_date,
     parse_money,
     parse_pct,
     parse_portfolio,
@@ -81,3 +83,37 @@ def test_corrupted_portfolio_fails_loudly(tmp_path, old, new):
     corrupted.write_text(text.replace(old, new, 1), encoding="utf-8")
     with pytest.raises(ParseError):
         parse_portfolio(corrupted, RISK_PROFILE, "client-001")
+
+
+def test_flags_for_albert(portfolio, prices, assets):
+    macro_date = parse_macro_report_date(MACRO.read_text(encoding="utf-8"))
+    flags = run_checks(portfolio, prices, assets, macro_date, AS_OF)
+    assert not [f for f in flags if f.severity == "blocking"]
+    assert Counter(f.code for f in flags) == {
+        "STALE_DATA": 8,
+        "OUTLIER_MOVE": 1,
+        "MATURITY_PASSED": 1,
+        "CASH_HIGH": 1,
+    }
+    assert next(f.instrument for f in flags if f.code == "OUTLIER_MOVE") == "HAPV3"
+
+
+@pytest.mark.parametrize(
+    ("field", "value"), [("quantity", 1700), ("name", "lren3"), ("name", "WXYZ3")]
+)
+def test_bad_stock_is_blocking(portfolio, prices, assets, field, value):
+    setattr(portfolio.positions[0], field, value)
+    flags = run_checks(portfolio, prices, assets, AS_OF, AS_OF)
+    assert "POSITION_MISMATCH" in {f.code for f in flags if f.severity == "blocking"}
+
+
+def test_unknown_instrument_is_blocking(portfolio, prices, assets):
+    portfolio.positions[5].name = "Fundo Desconhecido"
+    flags = run_checks(portfolio, prices, assets, AS_OF, AS_OF)
+    assert [f.code for f in flags if f.severity == "blocking"] == ["UNKNOWN_INSTRUMENT"]
+
+
+def test_fund_value_mismatch_is_blocking(portfolio, prices, assets):
+    portfolio.positions[4].net_value = Decimal("10")
+    flags = run_checks(portfolio, prices, assets, AS_OF, AS_OF)
+    assert [f.code for f in flags if f.severity == "blocking"] == ["POSITION_MISMATCH"]

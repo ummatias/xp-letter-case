@@ -1,10 +1,11 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
 AssetClass = Literal["stock", "fund", "fixed_income"]
+Severity = Literal["blocking", "review", "info"]
 
 
 class Model(BaseModel):
@@ -49,3 +50,30 @@ class Portfolio(Model):
 
     def by_class(self, asset_class: AssetClass) -> list[Position]:
         return [p for p in self.positions if p.asset_class == asset_class]
+
+
+class Asset(Model):
+    instrument_id: str
+    source_name: str
+    display_name: str
+    aliases: list[str]
+    asset_class: str
+    band_class: str
+    dividend_payer: str
+
+    @property
+    def names(self) -> list[str]:
+        return [self.source_name, self.display_name, *self.aliases]
+
+
+class Price(Model):
+    current: Decimal
+    previous: Decimal
+
+
+class Flag(Model):
+    code: str
+    severity: Severity
+    instrument: str | None
+    message: str
+

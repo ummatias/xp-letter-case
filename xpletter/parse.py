@@ -5,7 +5,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from xpletter.models import Client, Portfolio, Position, Price
+from xpletter.models import Asset, Client, Portfolio, Position, Price
 
 EXPECTED_COUNTS = {"stock": 4, "fund": 7, "fixed_income": 1}
 SECTION_TITLES = {"stock": "Ações", "fund": "Fundos de Investimentos", "fixed_income": "Renda Fixa"}
@@ -269,6 +269,15 @@ def parse_prices(csv_path: Path) -> dict[str, Price]:
     if invalid:
         raise ParseError(f"Non-positive prices for {', '.join(invalid)}")
     return prices
+
+
+def load_asset_master(csv_path: Path) -> list[Asset]:
+    with csv_path.open(encoding="utf-8", newline="") as handle:
+        return [
+            Asset(**{**row, "aliases": [a for a in row["aliases"].split("|") if a]})
+            for row in csv.DictReader(handle)
+        ]
+
 
 def parse_macro_report_date(text: str) -> date:
     match = re.match(r"\s*(\d{1,2}) de (\w+) de (\d{4})", text)

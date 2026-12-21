@@ -1,0 +1,17 @@
+instrument_id,source_name,display_name,aliases,asset_class,band_class,dividend_payer
+LREN3,LREN3,LREN3,Lojas Renner|Renner,stock,equity,yes
+MRFG3,MRFG3,MRFG3,Marfrig,stock,equity,no
+ARZZ3,ARZZ3,ARZZ3,Arezzo,stock,equity,yes
+HAPV3,HAPV3,HAPV3,Hapvida,stock,equity,no
+RIZA_LOTUS,Riza Lotus Plus Advisory FIC FIRF REF DI CP,Riza Lotus Plus,Riza Lotus|Riza,fund,private_credit,n/a
+BRAVE_I,Brave I FIC FIM CP,Brave I,Brave,fund,private_credit,n/a
+TREND_INVESTBACK,Trend Investback FIC FIRF Simples,Trend Investback,Trend,fund,fixed_income,n/a
+TRUXT_LONG_BIAS,Truxt Long Bias Advisory FIC FIM,Truxt Long Bias,Truxt,fund,equity,n/a
+STK_LONG_BIASED,STK Long Biased FIC FIA,STK Long Biased,STK,fund,equity,n/a
+CONSTELLATION,Constellation Institucional Advisory FIC FIA,Constellation Institucional,Constellation,fund,equity,n/a
+IBIUNA_HEDGE,Ibiuna Hedge ST Advisory FIC FIM,Ibiuna Hedge ST,Ibiuna Hedge|Ibiuna,fund,multimarket,n/a
+CDB_C6,CDB BANCO C6 CONSIGNADO S.A. - SET/2024,CDB C6,CDB do Banco C6|CDB do C6|Banco C6|C6,fixed_income,fixed_income,n/a
+TESOURO_IPCA,Tesouro IPCA+,Tesouro IPCA+,Tesouro IPCA,research,fixed_income,n/a
+MOCK_CDB,CDB Banco Exemplo,CDB Banco Exemplo,Banco Exemplo,research,fixed_income,n/a
+MOCK_DIVIDEND,Ações Exemplo Dividendos,Ações Exemplo Dividendos,Exemplo Dividendos,research,equity,yes
+MOCK_GROWTH,Ações Exemplo Crescimento,Ações Exemplo Crescimento,Exemplo Crescimento,research,equity,no
