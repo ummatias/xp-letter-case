@@ -1,6 +1,6 @@
 # Section prompts
 
-`write_section` in `rivet/xp_letter.rivet-project` holds the same shared rules. Change both together.
+`write_section` in `rivet/xp_letter.rivet-project` holds the same shared rules. A test keeps the two in sync.
 
 ## Shared rules
 
