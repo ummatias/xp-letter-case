@@ -75,6 +75,7 @@ def test_no_total_portfolio_return(claims):
         "stock_sleeve_monthly_pnl",
         "stock_monthly_return",
         "stock_monthly_pnl",
+        "benchmark_monthly",
     }
 
 

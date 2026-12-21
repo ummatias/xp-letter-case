@@ -1,0 +1,36 @@
+{
+  "note": "Context only. Values were collected once and are not refreshed automatically. The CDI and Ibovespa window assumes that the previous prices in the CSV are from 2025-04-07.",
+  "month": "2025-05",
+  "benchmarks": [
+    {
+      "id": "cdi",
+      "label": "CDI",
+      "value": 0.0100,
+      "display": "+1,00%",
+      "period_start": "2025-04-07",
+      "period_end": "2025-05-07",
+      "source": "BCB SGS series 12, daily rate of 0.052531% compounded over the 19 business days from 2025-04-07 to 2025-05-06",
+      "context": "Return of the interbank rate over the last month."
+    },
+    {
+      "id": "ibovespa",
+      "label": "Ibovespa",
+      "value": 0.0622,
+      "display": "+6,22%",
+      "period_start": "2025-04-07",
+      "period_end": "2025-05-07",
+      "source": "Yahoo Finance ^BVSP closes: 125588 on 2025-04-07 and 133398 on 2025-05-07",
+      "context": "Return of the main Brazilian stock index over the last month."
+    },
+    {
+      "id": "ipca",
+      "label": "IPCA",
+      "value": 0.0056,
+      "display": "+0,56% em março de 2025",
+      "period_start": "2025-03-01",
+      "period_end": "2025-03-31",
+      "source": "BCB SGS series 433, March 2025. The April figure was published after 2025-05-07 and is not used.",
+      "context": "Latest monthly consumer inflation published before this letter. It is not from the last month."
+    }
+  ]
+}

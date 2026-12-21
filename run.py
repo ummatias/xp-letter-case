@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from xpletter.checks import run_checks
-from xpletter.claims import build_claims, load_macro_facts
+from xpletter.claims import build_claims, load_benchmarks, load_macro_facts
 from xpletter.models import RunRecord
 from xpletter.parse import (
     ParseError,
@@ -60,6 +60,7 @@ def _produce_letter(
         macro_date,
         assets,
         record.flags,
+        load_benchmarks(CONFIG / "benchmarks.json", as_of),
     )
     record.recommendations = reconcile_matured(portfolio, assets, as_of)
 

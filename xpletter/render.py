@@ -137,6 +137,8 @@ def render_letter(sections: dict[str, str], claims: list[Claim], path: Path) -> 
         f"Ações no último mês: {displays['stock_sleeve.monthly_return']} "
         f"({displays['stock_sleeve.monthly_pnl']})"
     )
+    if "benchmark.cdi" in displays:
+        key_numbers += f"   |   CDI no último mês: {displays['benchmark.cdi']}"
     _add_text(document, key_numbers, size=11, bold=True, space_after=8)
 
     for section, text in sections.items():

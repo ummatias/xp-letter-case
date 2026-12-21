@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from xpletter.checks import run_checks  # noqa: E402
-from xpletter.claims import build_claims, load_macro_facts  # noqa: E402
+from xpletter.claims import build_claims, load_benchmarks, load_macro_facts  # noqa: E402
 from xpletter.parse import (  # noqa: E402
     load_asset_master,
     parse_macro_report_date,
@@ -55,6 +55,7 @@ def letter_inputs(portfolio, prices, assets):
         report_date,
         assets,
         run_checks(portfolio, prices, assets, report_date, AS_OF),
+        load_benchmarks(ROOT / "config" / "benchmarks.json", AS_OF),
     )
     return claims, reconcile_matured(portfolio, assets, AS_OF)
 

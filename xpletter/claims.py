@@ -50,6 +50,11 @@ def load_macro_facts(path: Path, macro_text: str, report_date: date) -> dict:
     return macro
 
 
+def load_benchmarks(path: Path, as_of: date) -> list[dict]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return data["benchmarks"] if data["month"] == f"{as_of:%Y-%m}" else []
+
+
 def _stock_claims(results: list[StockResult], flags: list[Flag]) -> list[Claim]:
     outliers = {f.instrument for f in flags if f.code == "OUTLIER_MOVE"}
     claims = []
@@ -157,6 +162,23 @@ def _macro_claims(macro: dict, report_date: date) -> list[Claim]:
     return claims
 
 
+def _benchmark_claims(benchmarks: list[dict]) -> list[Claim]:
+    return [
+        Claim(
+            id=f"benchmark.{item['id']}",
+            role="benchmark_monthly",
+            value=item["value"],
+            display=item["display"],
+            period="monthly",
+            source=item["source"],
+            status="verified",
+            sections=["performance"],
+            context=f"{item['label']}. {item['context']}",
+        )
+        for item in benchmarks
+    ]
+
+
 def _allocation_claims(portfolio: Portfolio) -> list[Claim]:
     amounts = {
         key: sum(p.value for p in portfolio.by_class(key))
@@ -200,6 +222,7 @@ def build_claims(
     macro_report_date: date,
     assets: list[Asset],
     flags: list[Flag],
+    benchmarks: list[dict],
 ) -> list[Claim]:
     names = {asset.source_name: asset.display_name for asset in assets}
     client = portfolio.client
@@ -249,6 +272,7 @@ def build_claims(
     claims += _stock_claims(results, flags)
     claims += _fund_claims(portfolio, names)
     claims += _macro_claims(macro, macro_report_date)
+    claims += _benchmark_claims(benchmarks)
     claims += _allocation_claims(portfolio)
     for position in portfolio.by_class("fixed_income"):
         name = names[position.name]
