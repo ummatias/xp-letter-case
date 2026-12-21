@@ -101,3 +101,13 @@ class Claim(Model):
     sections: list[str]
     instruments: list[str] = []
     context: str = ""
+
+
+class Recommendation(Model):
+    action: Literal["reconcile", "review", "buy_candidate"]
+    instruments: list[str]
+    reason_code: str
+    reason: str
+    source: str
+    illustrative: bool
+    claim_ids: list[str] = []

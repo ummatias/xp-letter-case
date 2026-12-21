@@ -1,12 +1,14 @@
 import json
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
-from conftest import MACRO, ROOT
+from conftest import AS_OF, MACRO, ROOT
 
 from xpletter.claims import claims_for, format_money, format_pct, load_macro_facts
 from xpletter.parse import ParseError, parse_macro_report_date
 from xpletter.performance import sleeve_result, stock_results
+from xpletter.recommend import reconcile_matured
 
 GOLDEN = {
     "LREN3": ("8.94", "2282.38"),
@@ -86,3 +88,16 @@ def test_macro_quote_must_be_in_the_report():
     text = MACRO.read_text(encoding="utf-8").replace("6,1%", "4,0%")
     with pytest.raises(ParseError, match="ipca"):
         load_macro_facts(path, text, parse_macro_report_date(text))
+
+
+def test_matured_position_is_reconciled(portfolio, assets, claims):
+    [item] = reconcile_matured(portfolio, assets, AS_OF)
+    assert (item.action, item.instruments, item.illustrative) == ("reconcile", ["CDB C6"], False)
+    assert set(item.claim_ids) <= {c.id for c in claims}
+
+
+@pytest.mark.parametrize("days_left", [0, 1])
+def test_position_not_past_maturity_is_not_reconciled(portfolio, assets, days_left):
+    [cdb] = portfolio.by_class("fixed_income")
+    cdb.maturity_date = AS_OF + timedelta(days=days_left)
+    assert reconcile_matured(portfolio, assets, AS_OF) == []
