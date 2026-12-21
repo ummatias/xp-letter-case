@@ -75,6 +75,45 @@ def test_no_total_portfolio_return(claims):
         "stock_sleeve_monthly_pnl",
         "stock_monthly_return",
         "stock_monthly_pnl",
+        "stock_monthly_list",
+        "stock_sleeve_monthly_return_excluding",
+        "benchmark_monthly",
+        "benchmark_summary",
+    }
+
+
+def test_each_ticker_is_printed_next_to_its_own_figure(claims):
+    displays = {c.id: c.display for c in claims}
+    assert displays["stocks.monthly_returns"] == (
+        "LREN3 +8,94%, MRFG3 -16,38%, ARZZ3 (atual AZZA3) +0,05% e HAPV3 +76,44%"
+    )
+    assert displays["stocks.since_purchase_returns"] == (
+        "LREN3 -41,69%, MRFG3 +43,50%, ARZZ3 (atual AZZA3) -31,05% e HAPV3 -74,58%"
+    )
+    assert displays["benchmarks.summary"] == (
+        "CDI +1,00%, Ibovespa +6,22% e IPCA +0,56% em março de 2025"
+    )
+
+
+def test_totals_and_sleeve_without_the_outlier(claims):
+    displays = {c.id: c.display for c in claims}
+    assert displays["stock_sleeve.monthly_return_excluding"] == "-1,34%"
+    assert displays["stocks.total_since_purchase"] == "-38,74% (-R$ 38.143,63)"
+    assert displays["funds.total_since_purchase"] == "+11,15% (cotas de abril de 2024)"
+    assert displays["client.risk_profile"] == "Moderado"
+
+
+def test_no_outlier_means_no_excluded_sleeve(portfolio, prices):
+    from xpletter.performance import sleeve_excluding
+
+    assert sleeve_excluding(portfolio, prices, []) is None
+
+
+def test_model_gets_no_single_stock_or_benchmark_figure(claims):
+    allowed = {c.role for c in claims_for(claims, "performance")}
+    assert not allowed & {
+        "stock_monthly_return",
+        "stock_since_purchase_return",
         "benchmark_monthly",
     }
 

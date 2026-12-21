@@ -97,9 +97,15 @@ If one fails, `run_record.json` shows the section and the offending text. Tighte
 - The validator blocks wording that can contradict a figure. In the performance section the model may not describe a return as a gain or loss in words, because the placeholder already shows the sign. The first live letter called MRFG3 a loss next to its +43,50%, and nothing caught it.
 - Python writes each ticker next to its own return ("LREN3 +8,94%, MRFG3 -16,38%...") and each benchmark next to its own figure, and the model cites each list as one placeholder. A later live run swapped no figures but again called MRFG3 negative, and wrote "respectivamente" lists despite the prompt, so the pairing was taken away from the model.
 - Each macro forecast must follow its own indicator's name in the same sentence, so Selic and IPCA cannot be swapped.
+- When a stock is flagged `OUTLIER_MOVE`, the letter also shows the sleeve without it (-1,34% without HAPV3), under the headline and in the text, so the +3,30% never stands alone.
+- The letter shows the stocks' total since purchase, cost against current value (-38,74%, -R$ 38.143,63), and the funds' total since investment before tax (+11,15%), labelled with the month of their quotes. All three are required figures.
+- The review item names the client's risk profile through a claim. ARZZ3 is shown as "ARZZ3 (atual AZZA3)": the inputs still use the old ticker.
 - Trading verbs ("venda", "comprar") in the recommendations, and promises ("garantido", "sem risco", "certamente") anywhere, block the letter.
 
 ## Known limits
+
+- The fund total uses quotes from April 2024, and the monthly fund return stays "em apuração": the inputs give neither recent quotes nor fund registration numbers.
+- The letter suggests points to discuss, not trades. There is no sell view by design: the advisor decides, and the bands and research list are invented for the prototype.
 
 - The validator checks wording and placement, not full meaning. A company name that is not in `asset_master.csv`, such as Petrobras, is not detected, and a sentence can still be misleading in ways no rule covers. Every letter goes to the advisor for review.
 - The CSV prices look older than the letter date (see `docs/report.md`), so the stock returns and the benchmarks may cover different periods. Confirm the prices with XP before any client sees a letter.

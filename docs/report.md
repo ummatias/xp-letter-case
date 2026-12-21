@@ -53,6 +53,10 @@ Run once with the real model, the rewired V1 got Selic and IPCA right, but still
 
 A new check blocks letters that leave out a required figure. With it, four out of five runs passed, and the failed run omitted the private-credit share. Each recommendation now reaches the model with the exact placeholders it must cite. After that fix, five out of five runs passed.
 
+An outside review then found a false sentence in the final letter: it called MRFG3 a loss right after its +43.50% since purchase. Every check passed, because they verified figures and their placement, not the words around them. The model may no longer describe a return as a gain or loss, and trading verbs and promises block the letter. The next five live runs all failed these checks: the model again called MRFG3 negative and ignored the prompt's ban on "respectivamente" lists. Python now writes each ticker next to its own figure, and the model only cites the finished list. With that, twelve of thirteen live runs passed. The reason for the one failure was not recorded. Of the reviewer's 13 false or unsafe edits, those of these kinds are now caught and tested. A company outside the asset master, such as Petrobras, still is not.
+
+A second review found the letter thin on substance. Python now adds the stock sleeve without HAPV3 (-1.34%, against +3.30% with it), the stocks' total since purchase (-38.74%, -R$ 38,143.63 against cost), the funds' total since investment (+11.15% before tax, with April 2024 quotes), the client's Moderado profile, and ARZZ3's current ticker. A sell view is still left to the advisor.
+
 ## 4. Rollout, metrics and cost
 
 **How to validate?** Measure a baseline first. Then about 50 advisors review every letter for two or three monthly cycles, while a comparable group works as today.

@@ -16,7 +16,7 @@ from xpletter.parse import (  # noqa: E402
     parse_portfolio,
     parse_prices,
 )
-from xpletter.performance import sleeve_result, stock_results  # noqa: E402
+from xpletter.performance import sleeve_excluding, sleeve_result, stock_results  # noqa: E402
 from xpletter.recommend import band_shares, build_recommendations  # noqa: E402
 from xpletter.rivet_bridge import SECTIONS_FIXTURE  # noqa: E402
 
@@ -48,6 +48,7 @@ def letter_inputs(portfolio, prices, assets):
     text = MACRO.read_text(encoding="utf-8")
     report_date = parse_macro_report_date(text)
     config = ROOT / "config"
+    flags = run_checks(portfolio, prices, assets, report_date, AS_OF)
     claims = build_claims(
         portfolio,
         stock_results(portfolio, prices),
@@ -55,9 +56,10 @@ def letter_inputs(portfolio, prices, assets):
         load_macro_facts(config / "macro_facts.json", text, report_date),
         report_date,
         assets,
-        run_checks(portfolio, prices, assets, report_date, AS_OF),
+        flags,
         load_benchmarks(config / "benchmarks.json", AS_OF),
         band_shares(portfolio, assets),
+        sleeve_excluding(portfolio, prices, flags),
     )
     return claims, build_recommendations(portfolio, assets, AS_OF, config)
 

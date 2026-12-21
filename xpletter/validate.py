@@ -21,11 +21,37 @@ GREETING = re.compile(
     r"^\W*(?:Prezad[oa]|Car[oa]|Estimad[oa]|Olá)(?:\(a\))?,?\s+(?:Sra?\.?\s+)?(\w+)", re.M
 )
 REINVESTMENT = re.compile(r"\b(?:reinvest|reaplic)\w*", re.I)
+# The model may not describe a return in words: the placeholder already carries its sign.
+DIRECTION_WORDS = re.compile(
+    r"\b(?:perdas?|ganhos?|positiv\w*|negativ\w*|quedas?|altas?|sub(?:iu|iram|indo)"
+    r"|ca(?:iu|íram|indo)|(?:des)?valoriz\w*|preju[ií]zos?|lucros?|recu(?:ou|aram|o)"
+    r"|avanç(?:ou|aram|o))\b",
+    re.I,
+)
+ORDER_WORDS = re.compile(
+    r"\b(?:vend(?:a|am|er|endo)|compr(?:e|em|ar|ando)|zer(?:e|ar)|liquid(?:e|ar))\b", re.I
+)
+PROMISE_WORDS = re.compile(
+    r"\b(?:garantid\w*|sem\s+risco|livre\s+de\s+risco|risco\s+zero|certamente"
+    r"|com\s+certeza)\b",
+    re.I,
+)
+# The name that must come last before each of these placeholders, within its sentence.
+INDICATOR_ANCHORS = {
+    "macro.selic": ["Selic"],
+    "macro.ipca": ["IPCA", "inflação"],
+    "macro.usd_brl": ["dólar", "câmbio"],
+    "macro.fed": ["EUA", "Estados Unidos", "Fed"],
+}
+SENTENCE_END = re.compile(r"[.!?](?=\s)|\n")
 REQUIRED_PERFORMANCE_ROLES = {
     "stock_sleeve_monthly_return",
     "stock_sleeve_monthly_pnl",
-    "stock_monthly_return",
-    "stock_since_purchase_return",
+    "stock_monthly_list",
+    "stock_since_purchase_list",
+    "stock_total_since_purchase",
+    "fund_total_since_purchase",
+    "stock_sleeve_monthly_return_excluding",
 }
 
 
@@ -112,9 +138,7 @@ def _check_greeting(section: str, text: str, first_name: str) -> list[Validation
 def _check_recommendations(
     text: str, recommendations: list[Recommendation], assets: list[Asset], names: re.Pattern
 ) -> list[ValidationFailure]:
-    canonical = {
-        name.casefold(): asset.display_name for asset in assets for name in asset.names
-    }
+    canonical = {name.casefold(): asset.display_name for asset in assets for name in asset.names}
     approved = {name for item in recommendations for name in item.instruments}
     failures = [
         ValidationFailure(
@@ -165,6 +189,67 @@ def _check_required(
     return failures
 
 
+def _words_failures(
+    section: str, text: str, pattern: re.Pattern, code: str, message: str
+) -> list[ValidationFailure]:
+    bare = PLACEHOLDER.sub(lambda m: " " * len(m[0]), text)
+    return [
+        ValidationFailure(
+            code=code,
+            section=section,
+            snippet=_snippet(text, *match.span()),
+            message=message.format(match[0]),
+        )
+        for match in pattern.finditer(bare)
+    ]
+
+
+def _check_wording(section: str, text: str) -> list[ValidationFailure]:
+    failures = _words_failures(
+        section, text, PROMISE_WORDS, "UNSAFE_WORDING", "{!r} promises an outcome"
+    )
+    if section == "performance":
+        failures += _words_failures(
+            section,
+            text,
+            DIRECTION_WORDS,
+            "DIRECTION_WORD",
+            "{!r} describes a return in words; the figure already shows its sign",
+        )
+    if section == "recommendations":
+        failures += _words_failures(
+            section, text, ORDER_WORDS, "UNSAFE_WORDING", "{!r} reads as an order to trade"
+        )
+    return failures
+
+
+def _check_context(section: str, text: str) -> list[ValidationFailure]:
+    """Each macro forecast must follow its own indicator's name, not another one."""
+    anchors = INDICATOR_ANCHORS
+    every_name = sorted({name for keys in anchors.values() for name in keys}, key=len, reverse=True)
+    names = re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, every_name))})(?!\w)", re.I)
+    failures = []
+    for match in PLACEHOLDER.finditer(text):
+        claim_id = match[1]
+        if claim_id not in anchors:
+            continue
+        starts = [end.end() for end in SENTENCE_END.finditer(text, 0, match.start())]
+        sentence = text[starts[-1] if starts else 0 : match.start()]
+        mentioned = [m[0].casefold() for m in names.finditer(PLACEHOLDER.sub(" ", sentence))]
+        expected = {name.casefold() for name in anchors[claim_id]}
+        last = mentioned[-1] if mentioned else None
+        if last not in expected:
+            failures.append(
+                ValidationFailure(
+                    code="CLAIM_OUT_OF_CONTEXT",
+                    section=section,
+                    snippet=_snippet(text, *match.span()),
+                    message=f"{claim_id} must follow its own name in the same sentence",
+                )
+            )
+    return failures
+
+
 def validate_sections(
     sections: dict[str, str],
     claims: list[Claim],
@@ -178,9 +263,9 @@ def validate_sections(
         failures += _check_placeholders(section, text, claims)
         failures += _check_numbers(section, text, names)
         failures += _check_greeting(section, text, first_name)
-    failures += _check_recommendations(
-        sections["recommendations"], recommendations, assets, names
-    )
+        failures += _check_wording(section, text)
+        failures += _check_context(section, text)
+    failures += _check_recommendations(sections["recommendations"], recommendations, assets, names)
     failures += _check_required(sections, claims, recommendations)
     if not failures:
         words = sum(len(fill_placeholders(text, claims).split()) for text in sections.values())

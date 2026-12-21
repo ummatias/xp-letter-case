@@ -15,7 +15,7 @@ from xpletter.parse import (
     parse_portfolio,
     parse_prices,
 )
-from xpletter.performance import sleeve_result, stock_results
+from xpletter.performance import sleeve_excluding, sleeve_result, stock_results
 from xpletter.recommend import band_shares, build_recommendations
 from xpletter.render import render_letter
 from xpletter.rivet_bridge import (
@@ -70,6 +70,7 @@ def _produce_letter(
         record.flags,
         load_benchmarks(CONFIG / "benchmarks.json", as_of),
         band_shares(portfolio, assets),
+        sleeve_excluding(portfolio, prices, record.flags),
     )
     record.recommendations = build_recommendations(portfolio, assets, as_of, CONFIG)
 

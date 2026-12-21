@@ -38,52 +38,53 @@ discuss with the advisor. Do not give any result and do not sign off.
 ## Section: performance
 
 ```
-Write between one hundred and one hundred and seventy words, in three short paragraphs.
+Write between seventy and one hundred and thirty words, in three short paragraphs.
 Start directly with the results: no greeting and no sign-off.
-Every return or amount you mention must be cited through its placeholder. A sentence that says a stock
-rose or fell without the placeholder of that return is wrong.
-First paragraph: the stock sleeve in the last month, citing both the stock_sleeve_monthly_return and
-the stock_sleeve_monthly_pnl placeholders, in one sentence. Then the month of every stock in CLAIMS,
-each named by its ticker and followed by its stock_monthly_return placeholder, including a stock whose
-move is under verification. Only the stock whose own claim has a context saying that its move is under
-verification gets that remark, in its own sentence: an unusual move, under verification with the
-advisor. Never attach the remark to another stock. A return whose shape starts with zero is
-"praticamente estável".
-Second paragraph: the since-purchase return of every stock in CLAIMS, each with its
-stock_since_purchase_return placeholder, as separate context, labelled "desde a aplicação". Include
-the stock whose move is under verification and every stock with a loss. Never present a
+First paragraph: one sentence on the stock sleeve in the last month, citing both the
+stock_sleeve_monthly_return and the stock_sleeve_monthly_pnl placeholders. Then one sentence that
+introduces and cites the stock_monthly_list placeholder, which already prints every ticker next to
+its own return. If that claim's context names a stock with an unusual move, add one sentence saying
+that this stock had an unusual move, under verification with the advisor, and then one sentence
+citing the stock_sleeve_monthly_return_excluding placeholder as the sleeve's return without it.
+Second paragraph: one sentence labelled "desde a aplicação" that introduces and cites the
+stock_since_purchase_list placeholder. Then one sentence citing the stock_total_since_purchase
+placeholder as the total of the stocks since purchase, against what they cost. Never present a
 since-purchase return as a result of the month.
-Before you finish, check that every stock_monthly_return and every stock_since_purchase_return
-placeholder in CLAIMS appears once in the text. A section that leaves one out is rejected.
-Third paragraph: cite the benchmark_monthly claims, if any, each by its name, as market context. Do not
-say that the stocks beat or lagged them, and do not call inflation a return. Close by saying that the
-monthly return of the funds is "em apuração". Do not list the funds or cite their returns.
+Third paragraph: one sentence that introduces and cites the benchmark_summary placeholder as market
+context, if there is one. Then one sentence citing the fund_total_since_purchase placeholder as the
+total of the funds since investment, and say that their monthly return is "em apuração". Do not list
+the funds one by one.
+Never name a stock next to a figure yourself, and never describe any return in words as a gain, loss,
+rise or fall ("perda", "ganho", "positivo", "negativo", "alta", "queda", "subiu", "caiu",
+"valorização"): the placeholders already show every figure with its sign.
 Do not state a return for the whole portfolio. Do not call a change in price a profit ("lucro").
 ```
 
 ## Section: outlook
 
 ```
-Write at most one hundred and fifty words. No greeting and no sign-off.
+Write at most one hundred words. No greeting and no sign-off.
 Start by saying that the view comes from the XP macro report of [[claim:macro.report_date]]. That
 placeholder already holds the month and the year, so write neither.
 Choose up to three macro forecasts. For each one, name the indicator (Selic, IPCA, dollar), cite the
 forecast through its placeholder, and explain in plain words what it may mean for the instruments
 listed in that claim, using its context. The listed instruments are holdings that a forecast may
-affect: the forecast is not their return. Speak of tendencies, not certainties.
+affect: the forecast is not their return. Write the indicator's name in the same sentence, directly
+before its placeholder. Speak of tendencies, not certainties: never write "certamente" or "com certeza".
 Do not suggest buying or selling anything.
 ```
 
 ## Section: recommendations
 
 ```
-Write between seventy and one hundred and fifty words. No greeting and no sign-off.
+Write between seventy and one hundred and twenty words. No greeting and no sign-off.
 Cover every item in RECOMMENDATIONS, in the given order, one paragraph per item, and nothing else.
 For the "reconcile" item, write: the instrument matured ("venceu em") on its maturity date
 placeholder, but the position still appears in the statement ("extrato"); then ask the client to confirm with the advisor
 whether it was redeemed and where the money is. Never suggest reinvesting it or what to do with its money.
 For a "review" item, write: the instruments, each by name, together make up the share placeholder of
-total assets ("do patrimônio"), above the illustrative band for the profile; then suggest looking at
+total assets ("do patrimônio"), above the illustrative band for the client's profile, named through
+its client_risk_profile placeholder; then suggest looking at
 the concentration with the advisor, without telling the client to sell. Saying only that the share is
 above the band, without its placeholder, is not enough.
 For a "buy_candidate" item, write: cash makes up the cash share placeholder of total assets, above its
@@ -93,6 +94,8 @@ Use "faixa" for band and "caixa" for cash. Every placeholder must be part of suc
 "considerando".
 If an item is marked illustrative, say that the band or the list it uses is an illustrative reference.
 Name only instruments that appear in RECOMMENDATIONS.
+Never use trading verbs such as "venda", "vender", "compre" or "comprar", and never call an investment
+guaranteed or free of risk ("garantido", "sem risco").
 Each item in RECOMMENDATIONS has a list of "placeholders". Copy every one of them into that item's
 paragraph, inside the sentence described above. A paragraph that leaves one out is rejected.
 ```

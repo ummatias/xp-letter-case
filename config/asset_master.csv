@@ -1,7 +1,7 @@
 instrument_id,source_name,display_name,aliases,asset_class,band_class,dividend_payer
 LREN3,LREN3,LREN3,Lojas Renner|Renner,stock,equity,yes
 MRFG3,MRFG3,MRFG3,Marfrig,stock,equity,no
-ARZZ3,ARZZ3,ARZZ3,Arezzo,stock,equity,yes
+ARZZ3,ARZZ3,ARZZ3 (atual AZZA3),Arezzo|AZZA3,stock,equity,yes
 HAPV3,HAPV3,HAPV3,Hapvida,stock,equity,no
 RIZA_LOTUS,Riza Lotus Plus Advisory FIC FIRF REF DI CP,Riza Lotus Plus,Riza Lotus|Riza,fund,private_credit,n/a
 BRAVE_I,Brave I FIC FIM CP,Brave I,Brave,fund,private_credit,n/a

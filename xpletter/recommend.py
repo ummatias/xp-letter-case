@@ -83,7 +83,7 @@ def review_items(
                 reason=BAND_REASONS[band_class],
                 source="target_bands.yaml (ILLUSTRATIVE)",
                 illustrative=True,
-                claim_ids=[claim_id],
+                claim_ids=[claim_id, "client.risk_profile"],
             )
         )
     return items

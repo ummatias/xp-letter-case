@@ -35,7 +35,7 @@ CHART_INK, AXIS_COLOR = "#1f1f1f", "#b5b5b5"
 
 def _bar_chart(title: str, labels: list[str], claims: list[Claim]) -> BytesIO:
     values = [claim.value for claim in claims]
-    figure, axes = plt.subplots(figsize=(3.3, 1.9), dpi=220)
+    figure, axes = plt.subplots(figsize=(3.3, 1.65), dpi=220)
     colors = [LOSS_COLOR if value < 0 else GAIN_COLOR for value in values]
     axes.barh(labels, values, height=0.55, color=colors)
     axes.invert_yaxis()
@@ -148,7 +148,17 @@ def render_letter(
     )
     if "benchmark.cdi" in displays:
         key_numbers += f"   |   CDI no último mês: {displays['benchmark.cdi']}"
-    _add_text(document, key_numbers, size=11, bold=True, space_after=8)
+    _add_text(document, key_numbers, size=11, bold=True, space_after=2)
+    excluding = next((c for c in claims if c.id == "stock_sleeve.monthly_return_excluding"), None)
+    if excluding:
+        names = " e ".join(excluding.instruments)
+        _add_text(
+            document,
+            f"Sem {names}, em verificação com o assessor: {excluding.display}",
+            size=9.5,
+            color=MUTED,
+            space_after=8,
+        )
 
     for section, text in sections.items():
         if section in HEADINGS:

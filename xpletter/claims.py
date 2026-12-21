@@ -90,9 +90,64 @@ def extraction_flags(extracted: str | dict, macro: dict, macro_text: str) -> lis
     return flags
 
 
-def _stock_claims(results: list[StockResult], flags: list[Flag]) -> list[Claim]:
+def _join(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " e " + items[-1]
+
+
+def _stock_lists(
+    results: list[StockResult], outliers: set[str], names: dict[str, str]
+) -> list[Claim]:
+    """Python writes each ticker next to its own figure, so the model cannot pair them wrongly."""
+    context = (
+        "Each ticker is already printed next to its own return. Do not repeat or describe them."
+    )
+    flagged = [r.ticker for r in results if r.ticker in outliers]
+    if flagged:
+        context += (
+            f" {_join(flagged)} had an unusual move, under verification with the advisor:"
+            " say so in its own sentence, naming the stock."
+        )
+    common = {"source": "performance.py", "status": "verified", "sections": ["performance"]}
+    return [
+        Claim(
+            id="stocks.monthly_returns",
+            role="stock_monthly_list",
+            value="; ".join(f"{r.ticker} {float(r.monthly_return)}" for r in results),
+            display=_join(
+                [
+                    f"{names.get(r.ticker, r.ticker)} {format_pct(r.monthly_return * 100)}"
+                    for r in results
+                ]
+            ),
+            period="monthly",
+            instruments=[r.ticker for r in results],
+            context=context,
+            **common,
+        ),
+        Claim(
+            id="stocks.since_purchase_returns",
+            role="stock_since_purchase_list",
+            value="; ".join(f"{r.ticker} {float(r.since_purchase_return)}" for r in results),
+            display=_join(
+                [
+                    f"{names.get(r.ticker, r.ticker)} {format_pct(r.since_purchase_return * 100)}"
+                    for r in results
+                ]
+            ),
+            period="since_purchase",
+            instruments=[r.ticker for r in results],
+            context="Each ticker is already printed next to its own return since purchase. "
+            "Do not repeat or describe them.",
+            **common,
+        ),
+    ]
+
+
+def _stock_claims(
+    results: list[StockResult], flags: list[Flag], names: dict[str, str]
+) -> list[Claim]:
     outliers = {f.instrument for f in flags if f.code == "OUTLIER_MOVE"}
-    claims = []
+    claims = _stock_lists(results, outliers, names)
     for result in results:
         context = ""
         if result.ticker in outliers:
@@ -100,7 +155,8 @@ def _stock_claims(results: list[StockResult], flags: list[Flag]) -> list[Claim]:
         common = {
             "source": "performance.py",
             "status": "verified",
-            "sections": ["performance"],
+            # Used by the charts. The model cites the lists above instead.
+            "sections": ["charts"],
             "instruments": [result.ticker],
         }
         claims += [
@@ -132,6 +188,44 @@ def _stock_claims(results: list[StockResult], flags: list[Flag]) -> list[Claim]:
             ),
         ]
     return claims
+
+
+def _totals_since_purchase(portfolio: Portfolio) -> list[Claim]:
+    """Cost against current value, so the client sees the size of the loss or gain."""
+    stocks = portfolio.by_class("stock")
+    cost = sum(p.quantity * p.average_price for p in stocks)
+    value = sum(p.value for p in stocks)
+    funds = portfolio.by_class("fund")
+    applied = sum(p.applied_value for p in funds)
+    gross = sum(p.value for p in funds)
+    latest_quote = max(p.quote_date for p in funds)
+    stock_return = value / cost - 1
+    fund_return = gross / applied - 1
+    return [
+        Claim(
+            id="stocks.total_since_purchase",
+            role="stock_total_since_purchase",
+            value=float(stock_return),
+            display=f"{format_pct(stock_return * 100)} ({format_money(value - cost, signed=True)})",
+            period="since_purchase",
+            source=f"{PORTFOLIO_SOURCE}: quantity x average price against position value",
+            status="verified",
+            sections=["performance"],
+            context="Total of all the stocks since purchase: current value against what they cost.",
+        ),
+        Claim(
+            id="funds.total_since_purchase",
+            role="fund_total_since_purchase",
+            value=float(fund_return),
+            display=f"{format_pct(fund_return * 100)} (cotas de {format_month(latest_quote)})",
+            period="since_purchase",
+            source=f"{PORTFOLIO_SOURCE}: gross value against applied value, before tax",
+            status="verified",
+            sections=["performance"],
+            context="Total of all the funds since investment, before tax. The quotes are old, "
+            "and the display already says from when.",
+        ),
+    ]
 
 
 def _fund_claims(portfolio: Portfolio, names: dict[str, str]) -> list[Claim]:
@@ -198,7 +292,7 @@ def _macro_claims(macro: dict, report_date: date) -> list[Claim]:
 
 
 def _benchmark_claims(benchmarks: list[dict]) -> list[Claim]:
-    return [
+    claims = [
         Claim(
             id=f"benchmark.{item['id']}",
             role="benchmark_monthly",
@@ -207,11 +301,27 @@ def _benchmark_claims(benchmarks: list[dict]) -> list[Claim]:
             period="monthly",
             source=item["source"],
             status="verified",
-            sections=["performance"],
+            sections=["header"],
             context=f"{item['label']}. {item['context']}",
         )
         for item in benchmarks
     ]
+    if benchmarks:
+        claims.append(
+            Claim(
+                id="benchmarks.summary",
+                role="benchmark_summary",
+                value="; ".join(f"{item['label']} {item['value']}" for item in benchmarks),
+                display=_join([f"{item['label']} {item['display']}" for item in benchmarks]),
+                period="monthly",
+                source="benchmarks.json",
+                status="verified",
+                sections=["performance"],
+                context="Market context, each name already next to its own figure. Inflation is "
+                "not a return. Do not compare the stocks with these figures.",
+            )
+        )
+    return claims
 
 
 def _band_claims(shares: dict[str, Decimal]) -> list[Claim]:
@@ -273,6 +383,7 @@ def build_claims(
     flags: list[Flag],
     benchmarks: list[dict],
     shares: dict[str, Decimal],
+    sleeve_excluding: SleeveResult | None = None,
 ) -> list[Claim]:
     names = {asset.source_name: asset.display_name for asset in assets}
     client = portfolio.client
@@ -280,16 +391,27 @@ def build_claims(
     cash_share = portfolio.cash / portfolio.total
 
     claims = [
-        _fact("letter.date", "letter_date", snapshot.isoformat(), format_date(snapshot), ["header"]),
+        _fact(
+            "letter.date", "letter_date", snapshot.isoformat(), format_date(snapshot), ["header"]
+        ),
         _fact("client.account", "client_account", client.account, client.account, ["header"]),
         _fact("advisor.code", "advisor_code", client.advisor_code, client.advisor_code, ["header"]),
-        _fact("advisor.name", "advisor_name", client.advisor_name, client.advisor_name, ["closing"]),
+        _fact(
+            "advisor.name", "advisor_name", client.advisor_name, client.advisor_name, ["closing"]
+        ),
         _fact(
             "report.month",
             "report_month",
             f"{snapshot:%Y-%m}",
             format_month(snapshot),
             ["opening", "outlook"],
+        ),
+        _fact(
+            "client.risk_profile",
+            "client_risk_profile",
+            client.risk_profile,
+            client.risk_profile,
+            ["recommendations"],
         ),
         _fact(
             "cash.pct_total",
@@ -319,7 +441,25 @@ def build_claims(
             sections=["performance"],
         ),
     ]
-    claims += _stock_claims(results, flags)
+    claims += _stock_claims(results, flags, names)
+    outliers = sorted({f.instrument for f in flags if f.code == "OUTLIER_MOVE"})
+    if sleeve_excluding is not None and outliers:
+        claims.append(
+            Claim(
+                id="stock_sleeve.monthly_return_excluding",
+                role="stock_sleeve_monthly_return_excluding",
+                value=float(sleeve_excluding.monthly_return),
+                display=format_pct(sleeve_excluding.monthly_return * 100),
+                period="monthly",
+                source="performance.py",
+                status="verified",
+                sections=["performance"],
+                instruments=outliers,
+                context=f"Return of the stock sleeve in the last month without {_join(outliers)}, "
+                "whose move is under verification.",
+            )
+        )
+    claims += _totals_since_purchase(portfolio)
     claims += _fund_claims(portfolio, names)
     claims += _macro_claims(macro, macro_report_date)
     claims += _benchmark_claims(benchmarks)
