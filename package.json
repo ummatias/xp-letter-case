@@ -1,0 +1,9 @@
+{
+  "name": "xp-letter",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@ironclad/rivet-node": "1.25.0"
+  }
+}
