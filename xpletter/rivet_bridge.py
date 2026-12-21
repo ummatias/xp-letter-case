@@ -97,7 +97,14 @@ def section_inputs(
 ) -> dict[str, str]:
     items = []
     if section == "recommendations":
-        items = [r.model_dump(exclude={"source"}) for r in recommendations]
+        # Each item carries the exact placeholders it must cite, so the model need not match ids.
+        items = [
+            {
+                **r.model_dump(exclude={"source", "claim_ids"}),
+                "placeholders": [f"[[claim:{claim_id}]]" for claim_id in r.claim_ids],
+            }
+            for r in recommendations
+        ]
     return {
         "section_id": section,
         "instructions": load_prompt(f"Section: {section}"),

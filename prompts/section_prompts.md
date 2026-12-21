@@ -49,9 +49,12 @@ move is under verification. Only the stock whose own claim has a context saying 
 verification gets that remark, in its own sentence: an unusual move, under verification with the
 advisor. Never attach the remark to another stock. A return whose shape starts with zero is
 "praticamente estável".
-Second paragraph: the since-purchase return of every stock, each with its stock_since_purchase_return
-placeholder, as separate context, labelled "desde a aplicação". Never present a since-purchase return
-as a result of the month.
+Second paragraph: the since-purchase return of every stock in CLAIMS, each with its
+stock_since_purchase_return placeholder, as separate context, labelled "desde a aplicação". Include
+the stock whose move is under verification and every stock with a loss. Never present a
+since-purchase return as a result of the month.
+Before you finish, check that every stock_monthly_return and every stock_since_purchase_return
+placeholder in CLAIMS appears once in the text. A section that leaves one out is rejected.
 Third paragraph: cite the benchmark_monthly claims, if any, each by its name, as market context. Do not
 say that the stocks beat or lagged them, and do not call inflation a return. Close by saying that the
 monthly return of the funds is "em apuração". Do not list the funds or cite their returns.
@@ -81,7 +84,8 @@ placeholder, but the position still appears in the statement ("extrato"); then a
 whether it was redeemed and where the money is. Never suggest reinvesting it or what to do with its money.
 For a "review" item, write: the instruments, each by name, together make up the share placeholder of
 total assets ("do patrimônio"), above the illustrative band for the profile; then suggest looking at
-the concentration with the advisor, without telling the client to sell.
+the concentration with the advisor, without telling the client to sell. Saying only that the share is
+above the band, without its placeholder, is not enough.
 For a "buy_candidate" item, write: cash makes up the cash share placeholder of total assets, above its
 illustrative band, while fixed income is below its own; then name the instrument, from an illustrative
 research list, as a possibility to discuss for part of the cash, not as advice to buy.
@@ -89,6 +93,8 @@ Use "faixa" for band and "caixa" for cash. Every placeholder must be part of suc
 "considerando".
 If an item is marked illustrative, say that the band or the list it uses is an illustrative reference.
 Name only instruments that appear in RECOMMENDATIONS.
+Each item in RECOMMENDATIONS has a list of "placeholders". Copy every one of them into that item's
+paragraph, inside the sentence described above. A paragraph that leaves one out is rejected.
 ```
 
 ## Section: closing

@@ -49,6 +49,17 @@ def test_figures_never_reach_the_writer(letter_inputs):
             assert not re.search(r"\d", item.get("shape", ""))
 
 
+def test_each_recommendation_carries_its_placeholders(letter_inputs):
+    claims, recommendations = letter_inputs
+    items = json.loads(
+        section_inputs("recommendations", claims, recommendations, "Albert")["recommendations"]
+    )
+    assert [item["placeholders"] for item in items] == [
+        [f"[[claim:{claim_id}]]" for claim_id in r.claim_ids] for r in recommendations
+    ]
+    assert "[[claim:band.private_credit.share]]" in items[1]["placeholders"]
+
+
 @pytest.mark.parametrize(
     "text",
     [
