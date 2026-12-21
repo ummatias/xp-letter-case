@@ -8,7 +8,7 @@ from conftest import AS_OF, MACRO, ROOT
 from xpletter.claims import claims_for, format_money, format_pct, load_macro_facts
 from xpletter.parse import ParseError, parse_macro_report_date
 from xpletter.performance import sleeve_result, stock_results
-from xpletter.recommend import reconcile_matured
+from xpletter.recommend import build_recommendations, reconcile_matured
 
 GOLDEN = {
     "LREN3": ("8.94", "2282.38"),
@@ -102,3 +102,24 @@ def test_position_not_past_maturity_is_not_reconciled(portfolio, assets, days_le
     [cdb] = portfolio.by_class("fixed_income")
     cdb.maturity_date = AS_OF + timedelta(days=days_left)
     assert reconcile_matured(portfolio, assets, AS_OF) == []
+
+
+def test_recommendations_for_albert(portfolio, assets):
+    items = build_recommendations(portfolio, assets, AS_OF, ROOT / "config")
+    assert [(r.action, r.instruments, r.illustrative) for r in items] == [
+        ("reconcile", ["CDB C6"], False),
+        ("review", ["Riza Lotus Plus", "Brave I"], True),
+        ("buy_candidate", ["Tesouro IPCA+"], True),
+    ]
+
+
+def test_no_buy_candidate_without_excess_cash(portfolio, assets):
+    portfolio.cash = Decimal(0)
+    items = build_recommendations(portfolio, assets, AS_OF, ROOT / "config")
+    assert "buy_candidate" not in {r.action for r in items}
+
+
+def test_other_risk_profile_gets_no_illustrative_items(portfolio, assets):
+    portfolio.client.risk_profile = "Conservador"
+    items = build_recommendations(portfolio, assets, AS_OF, ROOT / "config")
+    assert [r.action for r in items] == ["reconcile"]

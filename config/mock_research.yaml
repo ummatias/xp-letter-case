@@ -1,0 +1,27 @@
+# MOCK. This list was invented for the prototype. It is not XP research.
+label: MOCK
+approved:
+  - instrument: Tesouro IPCA+
+    asset_class: fixed_income
+    issuer_type: government
+    rating: null
+    dividend_payer: null
+    profiles: [Conservador, Moderado, Arrojado]
+  - instrument: CDB Banco Exemplo
+    asset_class: fixed_income
+    issuer_type: bank
+    rating: BB
+    dividend_payer: null
+    profiles: [Moderado, Arrojado]
+  - instrument: Ações Exemplo Dividendos
+    asset_class: equity
+    issuer_type: company
+    rating: null
+    dividend_payer: true
+    profiles: [Moderado, Arrojado]
+  - instrument: Ações Exemplo Crescimento
+    asset_class: equity
+    issuer_type: company
+    rating: null
+    dividend_payer: false
+    profiles: [Moderado, Arrojado]

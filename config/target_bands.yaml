@@ -1,0 +1,10 @@
+# ILLUSTRATIVE. These bands were invented for the prototype. They are not XP policy.
+label: ILLUSTRATIVE
+risk_profile: Moderado
+unit: percent of total assets, cash included
+bands:
+  equity: {min: 10, max: 30}
+  private_credit: {min: 0, max: 20}
+  fixed_income: {min: 30, max: 60}
+  multimarket: {min: 0, max: 20}
+  cash: {min: 0, max: 10}

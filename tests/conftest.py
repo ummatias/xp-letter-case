@@ -17,7 +17,7 @@ from xpletter.parse import (  # noqa: E402
     parse_prices,
 )
 from xpletter.performance import sleeve_result, stock_results  # noqa: E402
-from xpletter.recommend import reconcile_matured  # noqa: E402
+from xpletter.recommend import band_shares, build_recommendations  # noqa: E402
 from xpletter.rivet_bridge import SECTIONS_FIXTURE  # noqa: E402
 
 INPUT_DIR = ROOT / "data" / "input"
@@ -44,20 +44,22 @@ def assets():
 
 @pytest.fixture
 def letter_inputs(portfolio, prices, assets):
-    """Claims and recommendations for Albert, built from the challenge inputs."""
+    """Claims and recommendations for Albert, built as run.py builds them."""
     text = MACRO.read_text(encoding="utf-8")
     report_date = parse_macro_report_date(text)
+    config = ROOT / "config"
     claims = build_claims(
         portfolio,
         stock_results(portfolio, prices),
         sleeve_result(portfolio, prices),
-        load_macro_facts(ROOT / "config" / "macro_facts.json", text, report_date),
+        load_macro_facts(config / "macro_facts.json", text, report_date),
         report_date,
         assets,
         run_checks(portfolio, prices, assets, report_date, AS_OF),
-        load_benchmarks(ROOT / "config" / "benchmarks.json", AS_OF),
+        load_benchmarks(config / "benchmarks.json", AS_OF),
+        band_shares(portfolio, assets),
     )
-    return claims, reconcile_matured(portfolio, assets, AS_OF)
+    return claims, build_recommendations(portfolio, assets, AS_OF, config)
 
 
 @pytest.fixture

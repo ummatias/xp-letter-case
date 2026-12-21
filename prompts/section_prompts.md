@@ -74,13 +74,20 @@ Do not suggest buying or selling anything.
 ## Section: recommendations
 
 ```
-Write at most one hundred words. No greeting and no sign-off.
+Write between seventy and one hundred and fifty words. No greeting and no sign-off.
 Cover every item in RECOMMENDATIONS, in the given order, one paragraph per item, and nothing else.
 For the "reconcile" item, write: the instrument matured ("venceu em") on its maturity date
 placeholder, but the position still appears in the statement ("extrato"); then ask the client to confirm with the advisor
 whether it was redeemed and where the money is. Never suggest reinvesting it or what to do with its money.
-Every placeholder must be part of such a sentence. Never add it at the end after "conforme" or
+For a "review" item, write: the instruments, each by name, together make up the share placeholder of
+total assets ("do patrimônio"), above the illustrative band for the profile; then suggest looking at
+the concentration with the advisor, without telling the client to sell.
+For a "buy_candidate" item, write: cash makes up the cash share placeholder of total assets, above its
+illustrative band, while fixed income is below its own; then name the instrument, from an illustrative
+research list, as a possibility to discuss for part of the cash, not as advice to buy.
+Use "faixa" for band and "caixa" for cash. Every placeholder must be part of such a sentence. Never add it at the end after "conforme" or
 "considerando".
+If an item is marked illustrative, say that the band or the list it uses is an illustrative reference.
 Name only instruments that appear in RECOMMENDATIONS.
 ```
 

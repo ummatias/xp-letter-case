@@ -8,7 +8,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
-from xpletter.models import Claim
+from xpletter.models import Claim, Recommendation
 from xpletter.validate import fill_placeholders
 
 matplotlib.use("Agg")
@@ -22,6 +22,10 @@ HEADINGS = {
 DISCLAIMER = (
     "Material informativo, sujeito à revisão do assessor. Não constitui oferta nem ordem de compra "
     "ou venda. Rentabilidade passada não garante resultados futuros."
+)
+ILLUSTRATIVE_NOTE = (
+    "Conteúdo ilustrativo: as faixas de alocação e a lista de pesquisa citadas nesta seção são "
+    "fictícias, criadas para este protótipo. Não são política nem recomendação da XP."
 )
 INK = RGBColor(0x1F, 0x1F, 0x1F)
 MUTED = RGBColor(0x59, 0x59, 0x59)
@@ -120,7 +124,12 @@ def _add_charts(document: Document, claims: list[Claim]) -> None:
         picture._inline.docPr.set("descr", alternative_text)
 
 
-def render_letter(sections: dict[str, str], claims: list[Claim], path: Path) -> None:
+def render_letter(
+    sections: dict[str, str],
+    claims: list[Claim],
+    recommendations: list[Recommendation],
+    path: Path,
+) -> None:
     displays = {claim.id: claim.display for claim in claims}
     document = Document()
     document.core_properties.title = "Carta mensal XP"
@@ -156,6 +165,8 @@ def render_letter(sections: dict[str, str], claims: list[Claim], path: Path) -> 
             _add_text(document, paragraph.strip())
         if section == "performance":
             _add_charts(document, claims)
+        if section == "recommendations" and any(item.illustrative for item in recommendations):
+            _add_text(document, ILLUSTRATIVE_NOTE, size=8.5, color=MUTED, space_after=6)
 
     advisor = f"{displays['advisor.name']}\nCódigo do assessor: {displays['advisor.code']}"
     _add_text(document, advisor, space_after=8)

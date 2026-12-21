@@ -179,6 +179,20 @@ def _benchmark_claims(benchmarks: list[dict]) -> list[Claim]:
     ]
 
 
+def _band_claims(shares: dict[str, Decimal]) -> list[Claim]:
+    return [
+        _fact(
+            f"band.{name}.share",
+            "band_class_share",
+            float(share),
+            format_pct(share * 100, decimals=1, signed=False),
+            ["recommendations"],
+        ).model_copy(update={"context": "Share of total assets, cash included."})
+        for name, share in shares.items()
+        if name != "cash"
+    ]
+
+
 def _allocation_claims(portfolio: Portfolio) -> list[Claim]:
     amounts = {
         key: sum(p.value for p in portfolio.by_class(key))
@@ -223,6 +237,7 @@ def build_claims(
     assets: list[Asset],
     flags: list[Flag],
     benchmarks: list[dict],
+    shares: dict[str, Decimal],
 ) -> list[Claim]:
     names = {asset.source_name: asset.display_name for asset in assets}
     client = portfolio.client
@@ -274,6 +289,7 @@ def build_claims(
     claims += _macro_claims(macro, macro_report_date)
     claims += _benchmark_claims(benchmarks)
     claims += _allocation_claims(portfolio)
+    claims += _band_claims(shares)
     for position in portfolio.by_class("fixed_income"):
         name = names[position.name]
         claims.append(

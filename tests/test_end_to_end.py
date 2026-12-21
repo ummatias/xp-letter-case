@@ -26,6 +26,7 @@ def test_albert_letter(tmp_path, claims):
         "5 de setembro de 2024",
         "Antonio Bicudo",
         "A7699",
+        "Conteúdo ilustrativo",
     ):
         assert expected in text
     assert "[[" not in text

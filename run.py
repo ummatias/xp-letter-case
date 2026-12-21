@@ -16,7 +16,7 @@ from xpletter.parse import (
     parse_prices,
 )
 from xpletter.performance import sleeve_result, stock_results
-from xpletter.recommend import reconcile_matured
+from xpletter.recommend import band_shares, build_recommendations
 from xpletter.render import render_letter
 from xpletter.rivet_bridge import PROJECT, PROMPTS, RivetError, project_model, write_sections
 from xpletter.validate import validate_sections
@@ -61,8 +61,9 @@ def _produce_letter(
         assets,
         record.flags,
         load_benchmarks(CONFIG / "benchmarks.json", as_of),
+        band_shares(portfolio, assets),
     )
-    record.recommendations = reconcile_matured(portfolio, assets, as_of)
+    record.recommendations = build_recommendations(portfolio, assets, as_of, CONFIG)
 
     first_name = portfolio.client.first_name
     sections = write_sections(claims, record.recommendations, first_name, no_llm)
@@ -78,7 +79,7 @@ def _produce_letter(
         return
 
     letter = output_dir / f"letter_{first_name.lower()}_{as_of:%Y-%m}.docx"
-    render_letter(sections, claims, letter)
+    render_letter(sections, claims, record.recommendations, letter)
     record.status = "PENDING_REVIEW"
 
 
