@@ -8,6 +8,12 @@ inputs -> parse -> checks -> performance -> claims + recommendations
        -> Rivet write_section (5 calls) -> validation -> letter (.docx)
 ```
 
+### **For reviewers.** 
+
+Start with [`docs/report.md`](docs/report.md): the problems found in V1, the approach, the assumptions and the rollout plan. 
+
+The final letter is [`output/letter_albert_2025-05.docx`](output/letter_albert_2025-05.docx), written by `gpt-4o-mini` in a live run, and [`output/run_record.json`](output/run_record.json) records that run: status, flags, recommendations and the hashes of the inputs and prompts. To produce a letter yourself without an API key, see [Run](#run).
+
 ## Setup
 
 Needs Python 3.11+ and Node 18+.
