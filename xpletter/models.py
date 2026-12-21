@@ -1,0 +1,51 @@
+from datetime import date
+from decimal import Decimal
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
+
+AssetClass = Literal["stock", "fund", "fixed_income"]
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Client(Model):
+    client_id: str
+    full_name: str
+    first_name: str
+    account: str
+    risk_profile: str
+    advisor_name: str
+    advisor_code: str
+
+
+class Position(Model):
+    name: str
+    asset_class: AssetClass
+    value: Decimal
+    allocation_pct: Decimal
+    stated_return_pct: Decimal | None = None
+    investment_date: date
+    applied_value: Decimal | None = None
+    net_value: Decimal | None = None
+    quote_date: date | None = None
+    average_price: Decimal | None = None
+    last_price: Decimal | None = None
+    quantity: int | None = None
+    market_rate: str | None = None
+    application_date: date | None = None
+    maturity_date: date | None = None
+
+
+class Portfolio(Model):
+    client: Client
+    snapshot_date: date
+    total: Decimal
+    invested: Decimal
+    cash: Decimal
+    positions: list[Position]
+
+    def by_class(self, asset_class: AssetClass) -> list[Position]:
+        return [p for p in self.positions if p.asset_class == asset_class]
