@@ -88,3 +88,16 @@ class StockResult(Model):
 class SleeveResult(Model):
     monthly_return: Decimal
     monthly_pnl: Decimal
+
+
+class Claim(Model):
+    id: str
+    role: str
+    value: float | str
+    display: str
+    period: Literal["monthly", "since_purchase", "n/a"]
+    source: str
+    status: Literal["verified", "missing"]
+    sections: list[str]
+    instruments: list[str] = []
+    context: str = ""

@@ -1,0 +1,272 @@
+import json
+from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+
+from xpletter.models import Asset, Claim, Flag, Portfolio, SleeveResult, StockResult
+from xpletter.parse import PT_MONTHS, ParseError
+
+CLASS_LABELS = {"stock": "Ações", "fund": "Fundos", "fixed_income": "Renda fixa", "cash": "Caixa"}
+PORTFOLIO_SOURCE = "XP portfolio statement"
+
+
+def _to_pt_br(number: Decimal, decimals: int) -> str:
+    rounded = abs(number).quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)
+    return f"{rounded:,}".translate(str.maketrans(",.", ".,"))
+
+
+def _sign(number: Decimal, signed: bool) -> str:
+    if number < 0:
+        return "-"
+    return "+" if signed and number > 0 else ""
+
+
+def format_money(amount: Decimal, signed: bool = False) -> str:
+    return f"{_sign(amount, signed)}R$ {_to_pt_br(amount, 2)}"
+
+
+def format_pct(percentage: Decimal, decimals: int = 2, signed: bool = True) -> str:
+    return f"{_sign(percentage, signed)}{_to_pt_br(percentage, decimals)}%"
+
+
+def format_month(day: date) -> str:
+    return f"{PT_MONTHS[day.month - 1]} de {day.year}"
+
+
+def format_date(day: date) -> str:
+    return f"{day.day} de {format_month(day)}"
+
+
+def load_macro_facts(path: Path, macro_text: str, report_date: date) -> dict:
+    macro = json.loads(path.read_text(encoding="utf-8"))
+    if macro["report_date"] != report_date.isoformat():
+        raise ParseError(
+            f"macro_facts.json covers the report of {macro['report_date']}, input is {report_date}"
+        )
+    normalized = " ".join(macro_text.split())
+    for fact in macro["facts"]:
+        if fact["quote"] not in normalized:
+            raise ParseError(f"Macro quote for {fact['indicator']} is not in the report")
+    return macro
+
+
+def _stock_claims(results: list[StockResult], flags: list[Flag]) -> list[Claim]:
+    outliers = {f.instrument for f in flags if f.code == "OUTLIER_MOVE"}
+    claims = []
+    for result in results:
+        context = ""
+        if result.ticker in outliers:
+            context = "Unusual move, under verification with the advisor. Say so when citing it."
+        common = {
+            "source": "performance.py",
+            "status": "verified",
+            "sections": ["performance"],
+            "instruments": [result.ticker],
+        }
+        claims += [
+            Claim(
+                id=f"stock.{result.ticker}.monthly_return",
+                role="stock_monthly_return",
+                value=float(result.monthly_return),
+                display=format_pct(result.monthly_return * 100),
+                period="monthly",
+                context=context,
+                **common,
+            ),
+            Claim(
+                id=f"stock.{result.ticker}.monthly_pnl",
+                role="stock_monthly_pnl",
+                value=float(result.monthly_pnl),
+                display=format_money(result.monthly_pnl, signed=True),
+                period="monthly",
+                context=context,
+                **common,
+            ),
+            Claim(
+                id=f"stock.{result.ticker}.since_purchase_return",
+                role="stock_since_purchase_return",
+                value=float(result.since_purchase_return),
+                display=format_pct(result.since_purchase_return * 100),
+                period="since_purchase",
+                **common,
+            ),
+        ]
+    return claims
+
+
+def _fund_claims(portfolio: Portfolio, names: dict[str, str]) -> list[Claim]:
+    funds = portfolio.by_class("fund")
+    claims = [
+        Claim(
+            id=f"fund.{names[fund.name].replace(' ', '_')}.since_inception_return",
+            role="fund_since_inception_return",
+            value=float(fund.stated_return_pct / 100),
+            display=f"{format_pct(fund.stated_return_pct)} (cota de {format_date(fund.quote_date)})",
+            period="since_purchase",
+            source=PORTFOLIO_SOURCE,
+            status="verified",
+            sections=["performance"],
+            instruments=[names[fund.name]],
+        )
+        for fund in funds
+    ]
+    claims.append(
+        Claim(
+            id="funds.monthly_return",
+            role="fund_monthly_return",
+            value="missing",
+            display="em apuração",
+            period="monthly",
+            source="not available in the inputs",
+            status="missing",
+            sections=["performance"],
+            instruments=[names[fund.name] for fund in funds],
+        )
+    )
+    return claims
+
+
+def _macro_claims(macro: dict, report_date: date) -> list[Claim]:
+    claims = [
+        Claim(
+            id="macro.report_date",
+            role="macro_report_date",
+            value=report_date.isoformat(),
+            display=format_month(report_date),
+            period="n/a",
+            source=macro["source"],
+            status="verified",
+            sections=["opening", "outlook"],
+        )
+    ]
+    for fact in macro["facts"]:
+        claims.append(
+            Claim(
+                id=f"macro.{fact['indicator']}",
+                role="macro_forecast",
+                value=fact["value"],
+                display=fact["display"],
+                period="n/a",
+                source=macro["source"],
+                status="verified",
+                sections=["outlook", "recommendations"],
+                instruments=fact["instruments"],
+                context=fact["context"],
+            )
+        )
+    return claims
+
+
+def _allocation_claims(portfolio: Portfolio) -> list[Claim]:
+    amounts = {
+        key: sum(p.value for p in portfolio.by_class(key))
+        for key in ("stock", "fund", "fixed_income")
+    }
+    amounts["cash"] = portfolio.cash
+    return [
+        Claim(
+            id=f"allocation.{key}",
+            role="class_allocation",
+            value=float(amount / portfolio.total),
+            display=format_pct(amount / portfolio.total * 100, decimals=1, signed=False),
+            period="n/a",
+            source=PORTFOLIO_SOURCE,
+            status="verified",
+            sections=["charts"],
+            context=CLASS_LABELS[key],
+        )
+        for key, amount in amounts.items()
+    ]
+
+
+def _fact(id: str, role: str, value: float | str, display: str, sections: list[str]) -> Claim:
+    return Claim(
+        id=id,
+        role=role,
+        value=value,
+        display=display,
+        period="n/a",
+        source=PORTFOLIO_SOURCE,
+        status="verified",
+        sections=sections,
+    )
+
+
+def build_claims(
+    portfolio: Portfolio,
+    results: list[StockResult],
+    sleeve: SleeveResult,
+    macro: dict,
+    macro_report_date: date,
+    assets: list[Asset],
+    flags: list[Flag],
+) -> list[Claim]:
+    names = {asset.source_name: asset.display_name for asset in assets}
+    client = portfolio.client
+    snapshot = portfolio.snapshot_date
+    cash_share = portfolio.cash / portfolio.total
+
+    claims = [
+        _fact("letter.date", "letter_date", snapshot.isoformat(), format_date(snapshot), ["header"]),
+        _fact("client.account", "client_account", client.account, client.account, ["header"]),
+        _fact("advisor.code", "advisor_code", client.advisor_code, client.advisor_code, ["header"]),
+        _fact("advisor.name", "advisor_name", client.advisor_name, client.advisor_name, ["closing"]),
+        _fact(
+            "report.month",
+            "report_month",
+            f"{snapshot:%Y-%m}",
+            format_month(snapshot),
+            ["opening", "outlook"],
+        ),
+        _fact(
+            "cash.pct_total",
+            "cash_pct_total",
+            float(cash_share),
+            format_pct(cash_share * 100, decimals=1, signed=False),
+            ["performance", "recommendations"],
+        ),
+        Claim(
+            id="stock_sleeve.monthly_return",
+            role="stock_sleeve_monthly_return",
+            value=float(sleeve.monthly_return),
+            display=format_pct(sleeve.monthly_return * 100),
+            period="monthly",
+            source="performance.py",
+            status="verified",
+            sections=["performance"],
+        ),
+        Claim(
+            id="stock_sleeve.monthly_pnl",
+            role="stock_sleeve_monthly_pnl",
+            value=float(sleeve.monthly_pnl),
+            display=format_money(sleeve.monthly_pnl, signed=True),
+            period="monthly",
+            source="performance.py",
+            status="verified",
+            sections=["performance"],
+        ),
+    ]
+    claims += _stock_claims(results, flags)
+    claims += _fund_claims(portfolio, names)
+    claims += _macro_claims(macro, macro_report_date)
+    claims += _allocation_claims(portfolio)
+    for position in portfolio.by_class("fixed_income"):
+        name = names[position.name]
+        claims.append(
+            Claim(
+                id=f"position.{name.replace(' ', '_')}.maturity_date",
+                role="position_maturity_date",
+                value=position.maturity_date.isoformat(),
+                display=format_date(position.maturity_date),
+                period="n/a",
+                source=PORTFOLIO_SOURCE,
+                status="verified",
+                sections=["recommendations"],
+                instruments=[name],
+            )
+        )
+    return claims
+
+
+def claims_for(claims: list[Claim], section: str) -> list[Claim]:
+    return [claim for claim in claims if section in claim.sections]

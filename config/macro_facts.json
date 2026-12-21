@@ -1,0 +1,43 @@
+{
+  "note": "Hand-checked against the XP report. quote is verbatim from data/input/XP - Macro analysis.txt. instruments and context are editorial links written for this prototype; they are not statements from the report.",
+  "source": "XP Macro 06/02/2025",
+  "report_date": "2025-02-06",
+  "facts": [
+    {
+      "indicator": "selic",
+      "value": 15.5,
+      "year": 2025,
+      "display": "15,50% ao fim de 2025",
+      "quote": "vemos a taxa Selic terminal em 15,50%",
+      "instruments": ["Riza Lotus Plus"],
+      "context": "Brazilian policy rate forecast. A high rate tends to support the income of funds that follow the interbank rate, such as this one."
+    },
+    {
+      "indicator": "ipca",
+      "value": 6.1,
+      "year": 2025,
+      "display": "6,1% em 2025",
+      "quote": "vemos a inflação (IPCA) atingindo 6,1% no final deste ano",
+      "instruments": ["LREN3", "ARZZ3"],
+      "context": "Brazilian consumer inflation forecast. Higher inflation reduces household purchasing power, which tends to weigh on retail companies such as these."
+    },
+    {
+      "indicator": "usd_brl",
+      "value": 6.2,
+      "year": 2025,
+      "display": "R$ 6,20 por dólar ao fim de 2025",
+      "quote": "projetamos a taxa de câmbio em 6,20 reais por dólar no final de 2025",
+      "instruments": ["MRFG3"],
+      "context": "Exchange rate forecast. A stronger dollar tends to help companies with export revenue, such as this meat producer."
+    },
+    {
+      "indicator": "fed",
+      "value": "no cuts",
+      "year": 2025,
+      "display": "sem novos cortes de juros nos Estados Unidos em 2025",
+      "quote": "Não contemplamos mais cortes de juros nos EUA em nosso cenário base",
+      "instruments": ["Truxt Long Bias", "STK Long Biased", "Constellation Institucional"],
+      "context": "US interest rate base case. High US rates tend to reduce appetite for risk assets, which matters for equity funds such as these."
+    }
+  ]
+}
